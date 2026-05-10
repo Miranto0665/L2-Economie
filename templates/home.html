@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Dossiers — L2 Économie{% endblock %}
+
+{% block body %}
+<div class="app-layout">
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-seal">L2</div>
+      <div>
+        <div class="nav-title">Licence 2 Économie</div>
+        <div class="nav-sub">Université d'Antananarivo</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user">{{ user_name }}</span>
+      {% if is_admin %}
+        <a href="/admin" class="btn-nav btn-gold">⚙ Admin</a>
+      {% endif %}
+      <a href="/logout" class="btn-nav btn-outline">Déconnexion</a>
+    </div>
+  </nav>
+
+  <!-- HERO BANNER -->
+  <div class="hero-banner">
+    <div class="hero-content">
+      <h2>Espace de ressources</h2>
+      <p>Téléchargez les dossiers et documents pédagogiques de votre promotion.</p>
+    </div>
+    <div class="hero-deco">
+      <div class="deco-circle c1"></div>
+      <div class="deco-circle c2"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Rechercher un dossier, une catégorie…" oninput="filterFiles()" />
+      </div>
+      <div class="file-count" id="fileCount">{{ files|length }} dossier{{ 's' if files|length != 1 }}</div>
+    </div>
+
+    <!-- Grid -->
+    {% if files %}
+    <div class="file-grid" id="fileGrid">
+      {% for f in files %}
+      <div class="file-card" data-name="{{ f.name|lower }}" data-cat="{{ f.category|lower }}" data-desc="{{ f.description|lower }}">
+        <div class="card-top">
+          <div class="file-icon-wrap">
+            <span class="file-icon">{{ f.icon }}</span>
+            <span class="file-ext">{{ f.ext }}</span>
+          </div>
+          <span class="file-cat">{{ f.category }}</span>
+        </div>
+        <div class="file-name">{{ f.name }}</div>
+        <div class="file-desc">{{ f.description or 'Aucune description.' }}</div>
+        <div class="file-meta">
+          <span>{{ f.file_size }}</span>
+          <span>{{ f.downloads }} téléchargement{{ 's' if f.downloads != 1 }}</span>
+        </div>
+        <a href="/download/{{ f.id }}" class="btn-download">
+          ⬇ Télécharger
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🗂️</div>
+      <p>Aucun dossier disponible pour le moment.</p>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="app-footer">
+    Licence 2 Économie · Université d'Antananarivo · Plateforme de ressources pédagogiques
+  </footer>
+</div>
+
+<script>
+function filterFiles() {
+  const q     = document.getElementById('searchInput').value.toLowerCase();
+  const cards = document.querySelectorAll('.file-card');
+  let   vis   = 0;
+  cards.forEach(c => {
+    const match = c.dataset.name.includes(q) || c.dataset.cat.includes(q) || c.dataset.desc.includes(q);
+    c.style.display = match ? '' : 'none';
+    if (match) vis++;
+  });
+  document.getElementById('fileCount').textContent = vis + (vis>1 ? ' dossiers' : ' dossier');
+}
+</script>
+{% endblock %}

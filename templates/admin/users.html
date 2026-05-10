@@ -1,0 +1,71 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Utilisateurs — Admin L2 Économie{% endblock %}
+{% block page_title %}Utilisateurs inscrits{% endblock %}
+
+{% block admin_content %}
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Étudiants inscrits ({{ users|length }})</h2>
+    <div class="search-inline">
+      <input type="text" id="userSearch" placeholder="Rechercher…" oninput="filterUsers()" />
+    </div>
+  </div>
+  <div class="panel-body">
+    {% if users %}
+    <table class="data-table" id="usersTable">
+      <thead>
+        <tr>
+          <th>Étudiant</th>
+          <th>Identifiant</th>
+          <th>Date de naissance</th>
+          <th>Inscrit le</th>
+          <th>Téléchargements</th>
+          <th>Statut</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="user-row-data"
+            data-name="{{ u.full_name|lower }}"
+            data-id="{{ u.username|lower }}">
+          <td>
+            <div class="user-cell">
+              <div class="avatar">{{ u.full_name[0].upper() }}</div>
+              <div>
+                <div>{{ u.full_name }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="mono">@{{ u.username }}</td>
+          <td>{{ u.birth_date }}</td>
+          <td>{{ u.created_at[:10] }}</td>
+          <td class="center">{{ u.dl_count }}</td>
+          <td><span class="badge badge-active">Actif</span></td>
+          <td>
+            <form method="POST" action="/admin/delete-user/{{ u.id }}"
+                  onsubmit="return confirm('Supprimer {{ u.full_name }} ? Cette action est irréversible.')">
+              <button type="submit" class="btn-sm-danger">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-panel">Aucun étudiant inscrit.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function filterUsers() {
+  const q    = document.getElementById('userSearch').value.toLowerCase();
+  const rows = document.querySelectorAll('.user-row-data');
+  rows.forEach(r => {
+    const match = r.dataset.name.includes(q) || r.dataset.id.includes(q);
+    r.style.display = match ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

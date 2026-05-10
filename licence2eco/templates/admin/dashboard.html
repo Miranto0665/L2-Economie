@@ -1,0 +1,65 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard — Admin L2 Économie{% endblock %}
+{% block page_title %}Vue d'ensemble{% endblock %}
+
+{% block admin_content %}
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card stat-gold">
+    <div class="stat-val">{{ file_count }}</div>
+    <div class="stat-lbl">Dossiers publiés</div>
+    <div class="stat-icon">📁</div>
+  </div>
+  <div class="stat-card stat-navy">
+    <div class="stat-val">{{ user_count }}</div>
+    <div class="stat-lbl">Étudiants inscrits</div>
+    <div class="stat-icon">🎓</div>
+  </div>
+  <div class="stat-card stat-white">
+    <div class="stat-val">{{ dl_count }}</div>
+    <div class="stat-lbl">Téléchargements</div>
+    <div class="stat-icon">⬇</div>
+  </div>
+</div>
+
+<!-- Recent users -->
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Derniers inscrits</h2>
+    <a href="/admin/users" class="btn-link">Voir tous →</a>
+  </div>
+  <div class="panel-body">
+    {% if recent_users %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nom complet</th>
+          <th>Identifiant</th>
+          <th>Date de naissance</th>
+          <th>Inscrit le</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in recent_users %}
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="avatar">{{ u.full_name[0].upper() }}</div>
+              {{ u.full_name }}
+            </div>
+          </td>
+          <td class="mono">@{{ u.username }}</td>
+          <td>{{ u.birth_date }}</td>
+          <td>{{ u.created_at[:10] }}</td>
+          <td><span class="badge badge-active">Actif</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-panel">Aucun utilisateur inscrit.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

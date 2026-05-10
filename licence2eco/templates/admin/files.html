@@ -1,0 +1,111 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dossiers — Admin L2 Économie{% endblock %}
+{% block page_title %}Gestion des dossiers{% endblock %}
+
+{% block admin_content %}
+
+<!-- Upload form -->
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">➕ Ajouter un dossier</h2>
+  </div>
+  <div class="panel-body">
+    <form method="POST" action="/admin/upload" enctype="multipart/form-data" class="upload-form">
+
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nom affiché <span class="req">*</span></label>
+          <input type="text" name="name" placeholder="Ex: Cours Microéconomie S1" required />
+        </div>
+        <div class="field">
+          <label>Catégorie</label>
+          <input type="text" name="category" placeholder="Ex: Cours, TD, Examens…" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Description</label>
+        <textarea name="description" rows="2" placeholder="Brève description du contenu…"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Fichier à uploader <span class="req">*</span></label>
+        <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <div class="drop-icon">📂</div>
+          <div class="drop-text">Cliquez ou glissez un fichier ici</div>
+          <div class="drop-hint">PDF, DOC, ZIP, XLS, PPT, images… (max 200 Mo)</div>
+          <div class="drop-chosen" id="dropChosen" style="display:none"></div>
+        </div>
+        <input type="file" id="fileInput" name="file" required style="display:none"
+               accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z,.png,.jpg,.jpeg,.gif,.txt,.csv,.mp4,.mp3"
+               onchange="showFileName(this)" />
+      </div>
+
+      <button type="submit" class="btn-submit">⬆ Publier le dossier</button>
+    </form>
+  </div>
+</div>
+
+<!-- File list -->
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Dossiers publiés ({{ files|length }})</h2>
+  </div>
+  <div class="panel-body">
+    {% if files %}
+    <div class="admin-file-list">
+      {% for f in files %}
+      <div class="admin-file-row">
+        <div class="afr-icon">{{ f.icon }}</div>
+        <div class="afr-info">
+          <div class="afr-name">{{ f.name }}</div>
+          <div class="afr-meta">
+            <span class="ext-badge">{{ f.ext }}</span>
+            {{ f.file_size }} ·
+            {{ f.category }} ·
+            {{ f.downloads }} téléchargement{{ 's' if f.downloads != 1 }} ·
+            <span class="mono">{{ f.uploaded_at[:10] }}</span>
+          </div>
+        </div>
+        <div class="afr-actions">
+          <a href="/download/{{ f.id }}" class="btn-sm-outline" title="Télécharger">⬇</a>
+          <form method="POST" action="/admin/delete/{{ f.id }}" style="display:inline"
+                onsubmit="return confirm('Supprimer « {{ f.name }} » définitivement ?')">
+            <button type="submit" class="btn-sm-danger" title="Supprimer">🗑</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-panel">Aucun dossier publié.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function showFileName(input) {
+  const zone   = document.getElementById('dropZone');
+  const chosen = document.getElementById('dropChosen');
+  if (input.files && input.files[0]) {
+    const f    = input.files[0];
+    const size = (f.size / 1024 / 1024).toFixed(1);
+    chosen.textContent = `✓ ${f.name} (${size} Mo)`;
+    chosen.style.display = 'block';
+    zone.classList.add('has-file');
+  }
+}
+
+// Drag & drop
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const fileInput = document.getElementById('fileInput');
+  fileInput.files = e.dataTransfer.files;
+  showFileName(fileInput);
+});
+</script>
+{% endblock %}

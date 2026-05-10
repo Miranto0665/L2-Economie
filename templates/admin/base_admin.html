@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="sb-seal">L2</div>
+      <div>
+        <div class="sb-title">Administration</div>
+        <div class="sb-sub">L2 Économie</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Tableau de bord</div>
+      <a href="/admin" class="sidebar-link {% if active == 'dashboard' %}active{% endif %}">
+        <span class="sl-icon">📊</span> Vue d'ensemble
+      </a>
+
+      <div class="nav-group-label">Gestion</div>
+      <a href="/admin/files" class="sidebar-link {% if active == 'files' %}active{% endif %}">
+        <span class="sl-icon">📁</span> Dossiers
+      </a>
+      <a href="/admin/users" class="sidebar-link {% if active == 'users' %}active{% endif %}">
+        <span class="sl-icon">👥</span> Utilisateurs
+      </a>
+
+      <div class="nav-group-label">Navigation</div>
+      <a href="/home" class="sidebar-link">
+        <span class="sl-icon">🌐</span> Voir le site
+      </a>
+      <a href="/logout" class="sidebar-link sidebar-logout">
+        <span class="sl-icon">⬅</span> Déconnexion
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-badge">ADMIN</div>
+      <div class="admin-name">{{ user_name }}</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="admin-main">
+    <!-- Top bar -->
+    <header class="admin-topbar">
+      <h1 class="topbar-title">{% block page_title %}{% endblock %}</h1>
+      <div class="topbar-right">
+        <span class="topbar-date" id="topbarDate"></span>
+      </div>
+    </header>
+
+    <div class="admin-body">
+      {% block admin_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script>
+  const d = new Date();
+  document.getElementById('topbarDate').textContent =
+    d.toLocaleDateString('fr-FR', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+</script>
+{% endblock %}

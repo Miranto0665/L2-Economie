@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Connexion — L2 Économie{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <!-- Left panel -->
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-seal">L2</div>
+      <h1>Licence 2<br><span>Économie</span></h1>
+      <p>Université d'Antananarivo</p>
+    </div>
+    <div class="auth-deco"></div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="auth-right">
+    <div class="auth-box">
+
+      <div class="auth-header">
+        <div class="tabs" id="tabs">
+          <button class="tab active" onclick="switchTab('login')">Connexion</button>
+          <button class="tab" onclick="switchTab('register')">Inscription</button>
+        </div>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" method="POST" action="/login" class="auth-form">
+        <div class="field">
+          <label>Identifiant</label>
+          <input type="text" name="username" placeholder="votre_identifiant" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Mot de passe</label>
+          <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-auth">Se connecter →</button>
+      </form>
+
+      <!-- REGISTER -->
+      <form id="registerForm" method="POST" action="/register" class="auth-form" style="display:none">
+        <div class="field">
+          <label>Identifiant</label>
+          <input type="text" name="username" placeholder="choisissez un identifiant" required />
+        </div>
+        <div class="field">
+          <label>Prénom et Nom</label>
+          <input type="text" name="full_name" placeholder="Ex: Fanja Rakoto" required />
+        </div>
+        <div class="field">
+          <label>Date de naissance</label>
+          <input type="date" name="birth_date" required />
+        </div>
+        <div class="field">
+          <label>Mot de passe <span class="hint">(min. 6 caractères)</span></label>
+          <input type="password" name="password" placeholder="••••••••" required minlength="6" />
+        </div>
+        <div class="field">
+          <label>Confirmer le mot de passe</label>
+          <input type="password" name="confirm" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-auth">Créer mon compte →</button>
+      </form>
+
+    </div>
+    <div class="auth-footer">
+      Plateforme réservée aux étudiants de L2 Économie · Université d'Antananarivo
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tab switch
+  function switchTab(t) {
+    document.querySelectorAll('.tab').forEach((b,i) =>
+      b.classList.toggle('active', (t==='login'&&i===0)||(t==='register'&&i===1)));
+    document.getElementById('loginForm').style.display    = t==='login'    ? 'flex' : 'none';
+    document.getElementById('registerForm').style.display = t==='register' ? 'flex' : 'none';
+  }
+  // Check URL for register tab
+  if (location.search.includes('tab=register')) switchTab('register');
+</script>
+{% endblock %}
